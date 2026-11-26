@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quatérnions em Movimento</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f8fa;--pn:#fff;--ink:#14171f;--mu:#6a7080;--ln:#e2e5ea;--ac:#2f5de4;--cx:#d9453b;--cy:#2a9457;--cz:#2f5de4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f14;--pn:#141720;--ink:#e8eaee;--mu:#8a90a0;--ln:#252a35;--ac:#7da2ff;--cx:#ff6b5f;--cy:#4fd18b;--cz:#7da2ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0f14;--pn:#141720;--ink:#e8eaee;--mu:#8a90a0;--ln:#252a35;--ac:#7da2ff;--cx:#ff6b5f;--cy:#4fd18b;--cz:#7da2ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between;align-items:flex-end;padding:22px clamp(16px,4vw,40px) 16px}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.015em}
+header p{margin:3px 0 0;color:var(--mu);font-size:13px;line-height:1.45}
+nav{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+nav a,nav button{color:var(--mu);text-decoration:none;padding:7px 13px;border-radius:999px;font:500 14px "IBM Plex Sans",system-ui;background:none;border:0;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--bg);background:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{display:grid;grid-template-columns:1fr 330px;gap:16px;padding:8px clamp(16px,4vw,40px) 32px}
+.stage{position:relative;background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:hidden;height:clamp(380px,72vh,680px)}
+#c{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hint{position:absolute;left:12px;bottom:10px;right:12px;font-size:12px;line-height:1.45;color:var(--mu);pointer-events:none;background:color-mix(in srgb,var(--pn) 88%,transparent);padding:8px 10px;border:1px solid var(--ln);border-radius:8px}
+aside{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+aside h2{font-size:14px;font-weight:600;margin:0}
+.r{display:grid;grid-template-columns:34px 62px 1fr;align-items:center;gap:8px;font-size:15px;font-weight:500;padding:3px 0}
+.r i{position:relative;height:6px;background:var(--ln);border-radius:3px;display:block}
+.r u{position:absolute;top:0;height:100%;border-radius:3px;display:block}
+#ex div{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0;border-top:1px solid var(--ln)}
+#ex span{color:var(--mu)}#ex b{font-weight:500;text-align:right}
+#c4{width:100%;height:170px;border:1px solid var(--ln);border-radius:8px;display:none}
+#ctl{display:flex;flex-wrap:wrap;gap:6px}
+#ctl button{font:500 13px "IBM Plex Sans",system-ui;color:var(--ink);background:none;border:1px solid var(--ln);border-radius:8px;padding:6px 11px;cursor:pointer;touch-action:manipulation;user-select:none}
+#ctl button:hover{border-color:var(--mu)}
+.sl{display:flex;align-items:center;gap:10px;width:100%;font-size:13px;color:var(--mu)}
+.sl span{width:84px;flex:0 0 84px}
+.sl input[type="range"]{
+  --range-progress:50%;
+  -webkit-appearance:none;appearance:none;
+  flex:1;min-width:0;height:6px;border-radius:999px;
+  background:linear-gradient(to right,var(--ac) 0%,var(--ac) var(--range-progress),var(--ln) var(--range-progress),var(--ln) 100%);
+  outline:none;cursor:pointer;
+}
+.sl input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:15px;height:15px;
+  border-radius:50%;background:var(--ac);border:0;
+  box-shadow:0 0 0 2px var(--pn);
+}
+.sl input[type="range"]::-moz-range-thumb{
+  width:15px;height:15px;border:0;border-radius:50%;
+  background:var(--ac);box-shadow:0 0 0 2px var(--pn);
+}
+.sl input[type="range"]::-moz-range-track{height:6px;background:transparent}
+.sl input[type="range"]:focus-visible{outline:2px solid var(--ac);outline-offset:5px}
+#sobre{max-width:720px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 64px}
+#sobre h2{font-size:18px;margin:32px 0 6px;font-weight:600}
+#sobre p{margin:0 0 10px;color:var(--ink)}
+#sobre .f{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:12px 16px;margin:10px 0}
+@media(max-width:860px){main{grid-template-columns:1fr}.stage{height:56vh}}
+
+.credit{
+  margin-top:32px;
+  padding-top:16px;
+  border-top:1px solid var(--ln);
+  color:var(--mu);
+  font-size:13px;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Quatérnions em Movimento</h1>
+    <p>Criado para a disciplina Variáveis Complexas</p>
+    <p>UFC – Universidade Federal do Ceará</p>
+  </div>
+  <nav>
+    <a href="#quaternions">Quatérnions</a>
+    <a href="#camera">Câmera 3D</a>
+    <a href="#ztarget">Z-Targeting</a>
+    <a href="#gimbal">Gimbal Lock</a>
+    <a href="#sobre">Sobre</a>
+    <button id="th" title="Alternar tema" aria-label="Alternar tema">◐</button>
+  </nav>
+</header>
+
+<main>
+  <section class="stage"><canvas id="c"></canvas><div class="hint" id="hint"></div></section>
+  <aside>
+    <h2 id="pt"></h2>
+    <div id="qv"></div>
+    <div id="ex"></div>
+    <canvas id="c4"></canvas>
+    <div id="ctl"></div>
+  </aside>
+</main>
+
+<section id="sobre" hidden>
+  <h2>O que são quatérnions</h2>
+  <p>Em 1843, William Rowan Hamilton descobriu uma extensão dos números complexos para quatro dimensões: q = w + xi + yj + zk, com i² = j² = k² = ijk = −1. O conjunto de todos os quatérnions é o espaço de Hamilton, ℝ⁴.</p>
+  <h2>Rotações no espaço</h2>
+  <p>Um quatérnion unitário (w² + x² + y² + z² = 1) com w = cos(θ/2) e (x, y, z) = sen(θ/2)·n̂ representa a rotação de um ângulo θ em torno do eixo n̂. Um vetor v é girado por v′ = q v q⁻¹.</p>
+  <div class="f">Os quatérnions unitários formam a hiperesfera S³, uma esfera de 3 dimensões dentro de ℝ⁴. Ela não cabe em uma tela, então a simulação mostra uma projeção estereográfica: cada rotação vira um ponto dentro de uma bola de raio 1. Note que q e −q representam a mesma rotação.</div>
+  <h2>Por que usar em câmeras e jogos</h2>
+  <p>Quatérnions evitam o gimbal lock dos ângulos de Euler, compõem rotações por simples multiplicação e permitem interpolar de uma orientação a outra com o slerp, em velocidade angular constante.</p>
+  <h2>Z-Targeting</h2>
+  <p>Criado em The Legend of Zelda: Ocarina of Time (1998), o Z-Targeting trava a câmera em um alvo. Aqui, a câmera calcula a orientação desejada (olhando para o alvo) e faz o slerp da orientação atual até ela, de modo suave. Os valores do quatérnion da câmera aparecem ao lado enquanto isso acontece.</p>
+  <p class="credit">Simulação desenvolvida para a disciplina de Variáveis Complexas da Universidade Federal do Ceará (UFC).</p>
+</section>
+
+<script>
+const $=s=>document.querySelector(s),cv=$('#c'),g=cv.getContext('2d'),c4=$('#c4'),g4=c4.getContext('2d');
+let W=1,H=1,D=1,T={},tm=0,on=true,M;
+function fit(){D=Math.min(devicePixelRatio||1,2);[cv,c4].forEach(c=>{const r=c.getBoundingClientRect();c.width=Math.max(1,r.width*D);c.height=Math.max(1,r.height*D)});const r=cv.getBoundingClientRect();W=r.width;H=r.height}
+addEventListener('resize',fit);
+function theme(){const s=getComputedStyle(document.documentElement),v=n=>s.getPropertyValue(n).trim();T={ink:v('--ink'),mu:v('--mu'),ln:v('--ln'),ac:v('--ac'),cx:v('--cx'),cy:v('--cy'),cz:v('--cz')}}
+$('#th').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme==='dark';r.dataset.theme=d?'light':'dark'};
+
+/* quatérnions: [w,x,y,z] */
+const qm=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const qc=a=>[a[0],-a[1],-a[2],-a[3]];
+const qn=a=>{const l=Math.hypot(...a);return l<1e-9?[1,0,0,0]:a.map(v=>v/l)};
+const qax=(ax,ang)=>{const s=Math.sin(ang/2),l=Math.hypot(...ax)||1;return[Math.cos(ang/2),ax[0]/l*s,ax[1]/l*s,ax[2]/l*s]};
+const qr=(q,v)=>{const r=qm(qm(q,[0,...v]),qc(q));return[r[1],r[2],r[3]]};
+const dot4=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];
+function slerp(a,b,t){let d=dot4(a,b);if(d<0){b=b.map(v=>-v);d=-d}if(d>.9995)return qn(a.map((v,i)=>v+(b[i]-v)*t));const th=Math.acos(d),s=Math.sin(th),wa=Math.sin((1-t)*th)/s,wb=Math.sin(t*th)/s;return a.map((v,i)=>v*wa+b[i]*wb)}
+const yp=(y,p)=>qm(qax([0,1,0],y),qax([1,0,0],p));
+const ypOf=q=>{const f=qr(q,[0,0,-1]);return[Math.atan2(-f[0],-f[2]),Math.asin(Math.max(-1,Math.min(1,f[1])))]};
+
+/* câmera e projeção */
+const cam={q:[1,0,0,0],p:[0,0,6],fov:.9};
+const toCam=P=>{const r=qr(qc(cam.q),[P[0]-cam.p[0],P[1]-cam.p[1],P[2]-cam.p[2]]);return[r[0],r[1],-r[2]]};
+let VIEW_X=0; const scr=c=>{const f=(H/2)/Math.tan(cam.fov/2);return[VIEW_X+W/2+f*c[0]/c[2],H/2-f*c[1]/c[2]]};
+function line(A,B,col,w=1){let a=toCam(A),b=toCam(B);const n=.1;if(a[2]<n&&b[2]<n)return;if(a[2]<n){const t=(n-a[2])/(b[2]-a[2]);a=a.map((v,i)=>v+(b[i]-v)*t)}else if(b[2]<n){const t=(n-b[2])/(a[2]-b[2]);b=b.map((v,i)=>v+(a[i]-v)*t)}const s=scr(a),e=scr(b);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(e[0],e[1]);g.stroke()}
+const CU=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],CE=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+function cube(c,s,q,col,w){const P=CU.map(v=>{const r=qr(q,[v[0]*s,v[1]*s,v[2]*s]);return[r[0]+c[0],r[1]+c[1],r[2]+c[2]]});CE.forEach(e=>line(P[e[0]],P[e[1]],col,w))}
+function grid(n,s){g.globalAlpha=.3;for(let i=-n;i<=n;i++){line([i*s,0,-n*s],[i*s,0,n*s],T.mu);line([-n*s,0,i*s],[n*s,0,i*s],T.mu)}g.globalAlpha=1}
+function axes(L,q,w){[[1,0,0,T.cx],[0,1,0,T.cy],[0,0,1,T.cz]].forEach(a=>line([0,0,0],qr(q,[a[0]*L,a[1]*L,a[2]*L]),a[3],w))}
+
+/* painel */
+const cols=['var(--ink)','var(--cx)','var(--cy)','var(--cz)'],labs=['w','x·i','y·j','z·k'];
+$('#qv').innerHTML=labs.map((l,i)=>`<div class="r"><b style="color:${cols[i]}">${l}</b><span id="v${i}"></span><i><u id="b${i}" style="background:${cols[i]}"></u></i></div>`).join('');
+const fm=v=>(v<0?'−':'+')+Math.abs(v).toFixed(3);
+function panel(q,extra){q.forEach((v,i)=>{$('#v'+i).textContent=fm(v);const b=$('#b'+i).style,a=Math.abs(v)*50;b.width=a+'%';b.left=(v>=0?50:50-a)+'%'});
+const n=Math.hypot(...q),w=Math.max(-1,Math.min(1,q[0])),th=2*Math.acos(w)*180/Math.PI,s=Math.sqrt(1-w*w),ax=s<1e-6?[0,0,0]:[q[1]/s,q[2]/s,q[3]/s];
+$('#ex').innerHTML=[['norma ‖q‖',n.toFixed(4)],['ângulo θ',th.toFixed(1)+'°'],['eixo n̂','('+ax.map(v=>v.toFixed(2)).join(', ')+')'],...extra].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}
+function ui(a){const c=$('#ctl');c.innerHTML='';const o=[];a.forEach(it=>{let e;if(it.s){e=document.createElement('label');e.className='sl';e.innerHTML=`<span>${it.l}</span><input type="range" min="${it.s[0]}" max="${it.s[1]}" step="any" value="${it.s[2]}">`;const i=e.querySelector('input');const paint=()=>{const min=+i.min,max=+i.max,val=+i.value,p=max===min?0:(val-min)/(max-min)*100;i.style.setProperty('--range-progress',p+'%')};i.syncValue=v=>{i.value=v;paint()};paint();i.oninput=()=>{paint();it.f(+i.value)};o.push(i)}else{e=document.createElement('button');e.textContent=it.l;if(it.h){e.onpointerdown=()=>it.h(1);e.onpointerup=e.onpointerleave=e.onpointercancel=()=>it.h(0)}else e.onclick=it.f}c.append(e)});return o}
+const K={};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();K[k]=true;if(M&&M.next&&k==='x'&&!e.repeat)M.next();if(k.startsWith('arrow')&&M===ZM)e.preventDefault()});
+addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false});
+addEventListener('blur',()=>{for(const k in K)K[k]=false});
+
+/* 1. espaço de Hamilton */
+const QM={title:'Quatérnion do objeto',hint:'Arraste para girar o cubo. Os controles alteram w, x, y e z, e o quatérnion é normalizado para ficar na esfera S³.',q:[1,0,0,0],an:null,tr:[],sl:[],
+enter(){cam.q=[1,0,0,0];cam.p=[0,0,6.5];cam.fov=.9;const go=ax=>()=>{this.an={a:this.q,b:qn(qm(qax(ax,Math.PI/2),this.q)),t:0}};
+this.sl=ui([...['w','x','y','z'].map((l,i)=>({l,s:[-1,1,this.q[i]],f:v=>{this.an=null;const q=this.q.slice();q[i]=v;this.q=qn(q)}})),{l:'Resetar',f:()=>{this.an={a:this.q,b:[1,0,0,0],t:0}}},{l:'90° em X',f:go([1,0,0])},{l:'90° em Y',f:go([0,1,0])},{l:'90° em Z',f:go([0,0,1])},{l:'Slerp aleatório',f:()=>{this.an={a:this.q,b:qn([0,0,0,0].map(()=>Math.random()-.5)),t:0}}}])},
+drag(dx,dy){this.an=null;const l=Math.hypot(dx,dy);if(l)this.q=qn(qm(qax([dy,dx,0],l*.01),this.q))},
+step(dt){const a=this.an;if(a){a.t=Math.min(1,a.t+dt/2);this.q=slerp(a.a,a.b,a.t*a.t*(3-2*a.t));if(a.t>=1)this.an=null}
+this.sl.slice(0,4).forEach((s,i)=>{if(document.activeElement!==s)s.syncValue(this.q[i])});
+const r=qr(this.q,[0,0,1]);panel(this.q,[['q · k̂ · q⁻¹','('+r.map(v=>v.toFixed(2)).join(', ')+')']])},
+draw(){const q=this.q;g.globalAlpha=.25;axes(2.8,[1,0,0,0],1);g.globalAlpha=1;cube([0,0,0],1.1,q,T.ink,1.6);axes(2,q,2.5);
+const s=Math.sqrt(1-q[0]*q[0]);if(s>1e-4){const n=[q[1]/s,q[2]/s,q[3]/s];g.setLineDash([6,6]);line(n.map(v=>-v*2.8),n.map(v=>v*2.8),T.ac,1.4);g.setLineDash([])}this.draw4()},
+draw4(){const q=this.q[0]<0?this.q.map(v=>-v):this.q,k=1/(1+q[0]),v=[q[1]*k,q[2]*k,q[3]*k],l=this.tr[this.tr.length-1];
+if(!l||Math.hypot(l[0]-v[0],l[1]-v[1],l[2]-v[2])>.005){this.tr.push(v);if(this.tr.length>180)this.tr.shift()}
+const w=c4.width/D,h=c4.height/D;g4.setTransform(D,0,0,D,0,0);g4.clearRect(0,0,w,h);const R=Math.min(w,h)*.4,cx=w/2,cy=h/2+4,ca=Math.cos(.6),sa=Math.sin(.6),cb=Math.cos(.45),sb=Math.sin(.45);
+const P=a=>{const x=a[0]*ca+a[2]*sa,z=-a[0]*sa+a[2]*ca;return[cx+R*x,cy-R*(a[1]*cb-z*sb)]};
+g4.strokeStyle=T.ln;g4.lineWidth=1.5;g4.beginPath();g4.arc(cx,cy,R,0,7);g4.stroke();
+[[1,0,0,T.cx],[0,1,0,T.cy],[0,0,1,T.cz]].forEach(a=>{const e=P(a);g4.strokeStyle=a[3];g4.globalAlpha=.5;g4.beginPath();g4.moveTo(cx,cy);g4.lineTo(e[0],e[1]);g4.stroke()});g4.globalAlpha=1;
+g4.strokeStyle=T.ac;this.tr.forEach((p,i)=>{if(!i)return;const a=P(this.tr[i-1]),b=P(p);g4.globalAlpha=i/this.tr.length*.7;g4.beginPath();g4.moveTo(a[0],a[1]);g4.lineTo(b[0],b[1]);g4.stroke()});g4.globalAlpha=1;
+const d=P(v);g4.fillStyle=T.ac;g4.beginPath();g4.arc(d[0],d[1],5,0,7);g4.fill();g4.fillStyle=T.mu;g4.font='11px "IBM Plex Sans",system-ui';g4.fillText('Projeção de S³ (w ≥ 0)',8,16)}};
+
+/* 2. câmera 3D */
+const CM={title:'Quatérnion da câmera',hint:'Arraste para orbitar a câmera. A roda do mouse aproxima e afasta.',yaw:.6,pitch:-.35,dist:12,auto:false,
+enter(){cam.fov=.95;ui([{l:'Campo de visão',s:[.5,1.9,cam.fov],f:v=>cam.fov=v},{l:'Girar sozinha',f:()=>this.auto=!this.auto},{l:'Resetar',f:()=>{this.yaw=.6;this.pitch=-.35;this.dist=12}}])},
+drag(dx,dy){this.auto=false;this.yaw-=dx*.008;this.pitch=Math.max(-1.45,Math.min(1.45,this.pitch-dy*.008))},
+wheel(d){this.dist=Math.max(3,Math.min(32,this.dist*(1+d*.001)))},
+step(dt){if(this.auto)this.yaw+=dt*.4;cam.q=yp(this.yaw,this.pitch);const f=qr(cam.q,[0,0,-1]);cam.p=f.map(v=>-v*this.dist);
+panel(cam.q,[['posição','('+cam.p.map(v=>v.toFixed(1)).join(', ')+')'],['guinada / arfagem',(this.yaw*57.3%360).toFixed(0)+'° / '+(this.pitch*57.3).toFixed(0)+'°'],['campo de visão',(cam.fov*57.3).toFixed(0)+'°']])},
+draw(){grid(10,2);axes(3,[1,0,0,0],2);[[4,1,0,T.cx],[-5,1.4,3,T.cy],[2,.8,-6,T.cz],[-3,1,-5,T.ink],[7,1.2,5,T.ac]].forEach((o,i)=>cube([o[0],o[1],o[2]],o[1],qax([0,1,0],tm*.5+i),o[3],1.6))}};
+
+/* 3. Z-Targeting */
+const ZM={title:'Quatérnion da câmera',hint:'WASD ou setas movem. Q e E giram a câmera. Segure Z para travar no alvo e use X para trocar de alvo.',
+pl:[0,0,0],face:0,en:[[7,0,-8],[-8,0,-5],[3,0,-14],[-5,0,7]],tg:-1,lb:0,k:0,rem:0,dist:8,held:false,btn:false,
+enter(){cam.fov=.95;cam.q=yp(0,-.25);this.lb=0;this.tg=-1;this.held=false;const dp=k=>v=>{K[k]=!!v};
+ui([{l:'Travar alvo (Z)',h:v=>{this.btn=!!v}},{l:'Trocar alvo (X)',f:()=>this.next()},{l:'▲',h:dp('arrowup')},{l:'◀',h:dp('arrowleft')},{l:'▼',h:dp('arrowdown')},{l:'▶',h:dp('arrowright')}])},
+drag(dx,dy){if(this.held)return;const[a,b]=ypOf(cam.q);cam.q=yp(a-dx*.008,Math.max(-1.2,Math.min(.6,b-dy*.008)))},
+pick(){const f=qr(cam.q,[0,0,-1]);let best=-1,bs=1e9;this.en.forEach((e,i)=>{const dx=e[0]-this.pl[0],dz=e[2]-this.pl[2],d=Math.hypot(dx,dz);if(d>20)return;const s=d*((dx*f[0]+dz*f[2])/d<0?3:1);if(s<bs){bs=s;best=i}});this.tg=best},
+next(){if(!this.held||this.tg<0)return;const n=this.en.length;for(let j=1;j<n;j++){const i=(this.tg+j)%n,e=this.en[i];if(Math.hypot(e[0]-this.pl[0],e[2]-this.pl[2])<=20){this.tg=i;return}}},
+step(dt){const want=!!(K.z||this.btn);if(want!==this.held){this.held=want;if(want)this.pick();else this.tg=-1}
+if(!this.held&&(K.q||K.e)){const[a,b]=ypOf(cam.q);cam.q=yp(a+((K.q?1:0)-(K.e?1:0))*dt*1.8,b)}
+const f=qr(cam.q,[0,0,-1]),h=Math.hypot(f[0],f[2])||1,fx=f[0]/h,fz=f[2]/h,mx=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),mz=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0);
+let dx=fx*mz-fz*mx,dz=fz*mz+fx*mx;const m=Math.hypot(dx,dz),locked=this.held&&this.tg>=0;
+if(m>0){dx/=m;dz/=m;this.pl[0]=Math.max(-19,Math.min(19,this.pl[0]+dx*4.2*dt));this.pl[2]=Math.max(-19,Math.min(19,this.pl[2]+dz*4.2*dt));if(!locked)this.face=Math.atan2(-dx,-dz)}
+this.k=0;this.rem=0;
+if(this.held){const t=locked?this.en[this.tg]:null;if(t)this.face=Math.atan2(-(t[0]-this.pl[0]),-(t[2]-this.pl[2]));const qd=yp(this.face,-.25);this.k=1-Math.exp(-dt*5);this.rem=2*Math.acos(Math.min(1,Math.abs(dot4(cam.q,qd))))*57.3;cam.q=slerp(cam.q,qd,this.k)}
+this.lb+=((this.held?1:0)-this.lb)*Math.min(1,dt*8);this.dist+=((this.held?6:8)-this.dist)*Math.min(1,dt*4);
+const f2=qr(cam.q,[0,0,-1]);cam.p=[this.pl[0]-f2[0]*this.dist,1.3-f2[1]*this.dist,this.pl[2]-f2[2]*this.dist];
+const t=locked?this.en[this.tg]:null;
+panel(cam.q,[['estado',this.held?(locked?'travado no alvo '+(this.tg+1):'recentralizando'):'câmera livre'],['fator do slerp t',this.k.toFixed(3)],['ângulo restante',this.rem.toFixed(1)+'°'],['distância ao alvo',t?Math.hypot(t[0]-this.pl[0],t[2]-this.pl[2]).toFixed(1):'sem alvo']])},
+draw(){grid(10,2);const p=this.pl,r=v=>{const w=qr(qax([0,1,0],this.face),[v[0],v[1],-v[2]]);return[w[0]+p[0],w[1]+p[1],w[2]+p[2]]},A=r([0,.1,.9]),B=r([-.5,.1,-.5]),C=r([.5,.1,-.5]),U=r([0,1,0]);
+[[A,B],[A,C],[B,C],[A,U],[B,U],[C,U]].forEach(e=>line(e[0],e[1],T.ac,2.2));
+this.en.forEach((e,i)=>{const y=.8+Math.sin(tm*2+i)*.12,isT=i===this.tg&&this.held;cube([e[0],y,e[2]],.7,qax([0,1,0],tm*.6+i),isT?'#e8a317':T.mu,isT?2.4:1.4);
+if(isT){for(let j=0;j<24;j++){const a=j/24*6.2832,b=(j+1)/24*6.2832;line([e[0]+Math.cos(a)*1.3,.02,e[2]+Math.sin(a)*1.3],[e[0]+Math.cos(b)*1.3,.02,e[2]+Math.sin(b)*1.3],'#e8a317',1.6)}
+const c=toCam([e[0],2.3+Math.sin(tm*4)*.1,e[2]]);if(c[2]>.1){const s=scr(c);g.fillStyle='#e8a317';g.beginPath();g.moveTo(s[0]-9,s[1]-10);g.lineTo(s[0]+9,s[1]-10);g.lineTo(s[0],s[1]+6);g.fill()}}});
+const bh=H*.09*this.lb;g.fillStyle='#000';g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}};
+
+
+/* 4. Comparação: ângulos de Euler x quatérnios */
+const GM={
+  title:'Gimbal Lock — Euler × quatérnios',
+  hint:'Observe o que acontece em Pitch = 90°. À esquerda, os eixos de controle Yaw e Roll coincidem: sobra apenas uma direção independente. À direita, o quatérnio continua representando a orientação normalmente. Importante: ele não impede o alinhamento físico dos eixos; evita a singularidade da representação.',
+  yaw:0,pitch:0,roll:0,sl:[],sweep:false,sweepT:0,
+  enter(){
+    cam.q=[1,0,0,0];cam.p=[0,0,8];cam.fov=.9;
+    this.yaw=0;this.pitch=0;this.roll=0;this.sweep=false;this.sweepT=0;
+    this.sl=ui([
+      {l:'Yaw (Y)',s:[-180,180,0],f:v=>{this.sweep=false;this.yaw=v*Math.PI/180}},
+      {l:'Pitch (X)',s:[-180,180,0],f:v=>{this.sweep=false;this.pitch=v*Math.PI/180}},
+      {l:'Roll (Z)',s:[-180,180,0],f:v=>{this.sweep=false;this.roll=v*Math.PI/180}},
+      {l:'Pitch = 90°',f:()=>{this.sweep=false;this.pitch=Math.PI/2}},
+      {l:'Demonstrar passagem',f:()=>{this.sweep=true;this.sweepT=0;this.pitch=-Math.PI/2;}},
+      {l:'Resetar',f:()=>{this.sweep=false;this.yaw=0;this.pitch=0;this.roll=0}}
+    ]);
+  },
+  drag(dx,dy){
+    this.sweep=false;
+    this.yaw-=dx*.008;
+    this.pitch=Math.max(-Math.PI,Math.min(Math.PI,this.pitch-dy*.008));
+  },
+  step(dt){
+    if(this.sweep){
+      this.sweepT=Math.min(1,this.sweepT+dt*.18);
+      this.pitch=(-Math.PI/2)+(Math.PI*this.sweepT);
+      if(this.sweepT>=1)this.sweep=false;
+    }
+    const qY=qax([0,1,0],this.yaw);
+    const qP=qax([1,0,0],this.pitch);
+    const qR=qax([0,0,1],this.roll);
+    const q=qn(qm(qm(qY,qP),qR));
+    const yawAxis=[0,1,0];
+    const rollAxis=qr(qm(qY,qP),[0,0,1]);
+    const dot=yawAxis[0]*rollAxis[0]+yawAxis[1]*rollAxis[1]+yawAxis[2]*rollAxis[2];
+    const alignment=Math.acos(Math.max(-1,Math.min(1,Math.abs(dot))))*180/Math.PI;
+    const locked=alignment<2;
+
+    this.sl.forEach((s,i)=>{
+      const v=[this.yaw,this.pitch,this.roll][i]*180/Math.PI;
+      if(document.activeElement!==s)s.syncValue(v);
+    });
+    panel(q,[
+      ['Yaw',((this.yaw*180/Math.PI)%360).toFixed(1)+'°'],
+      ['Pitch',(this.pitch*180/Math.PI).toFixed(1)+'°'],
+      ['Roll',(this.roll*180/Math.PI).toFixed(1)+'°'],
+      ['separação Yaw/Roll',alignment.toFixed(1)+'°'],
+      ['Euler',locked?'GIMBAL LOCK':'3 eixos independentes'],
+      ['graus de liberdade','2 direções independentes'],
+      ['Quatérnio','orientação definida'],
+      ['norma do quatérnio',Math.hypot(...q).toFixed(4)]
+    ]);
+  },
+  draw(){
+    const fullW=W,half=fullW/2;
+    const qY=qax([0,1,0],this.yaw);
+    const qP=qax([1,0,0],this.pitch);
+    const qR=qax([0,0,1],this.roll);
+    const q=qn(qm(qm(qY,qP),qR));
+    const rollAxis=qr(qm(qY,qP),[0,0,1]);
+    const dot=rollAxis[1];
+    const alignment=Math.acos(Math.max(-1,Math.min(1,Math.abs(dot))))*180/Math.PI;
+    const locked=alignment<2;
+
+    const drawSide=(offset,quatSide)=>{
+      VIEW_X=offset;
+      W=half;
+      const originalFov=cam.fov;
+      cam.fov=.92;
+      cam.q=[1,0,0,0];
+      cam.p=[0,0,8.5];
+      const localLine=(A,B,col,w=1)=>line(A,B,col,w);
+      grid(5,1.5);
+
+      // Títulos e subtítulos usam o centro do viewport correto (offset + metade).
+      g.textAlign='center';
+      g.font='600 12px "IBM Plex Sans",system-ui';
+      g.fillStyle=quatSide?T.ac:(locked?'#ff5148':T.mu);
+      g.fillText(quatSide?'REPRESENTAÇÃO POR QUATÉRNIO':'ÂNGULOS DE EULER',offset+half/2,25);
+      g.font='11px "IBM Plex Sans",system-ui';
+      g.fillStyle=T.mu;
+      g.fillText(quatSide?'q = qY · qP · qR':'Sequência de rotações: Y → X → Z',offset+half/2,43);
+
+      if(!quatSide){
+        // Anéis dos três eixos sequenciais de Euler: Y -> X -> Z.
+        const ring=(point,orientation,color,width)=>{
+          for(let i=0;i<96;i++){
+            const a=i/96*Math.PI*2,b=(i+1)/96*Math.PI*2;
+            localLine(qr(orientation,point(a)),qr(orientation,point(b)),color,width);
+          }
+        };
+        ring(a=>[Math.cos(a)*2.55,0,Math.sin(a)*2.55],[1,0,0,0],T.cy,2.1);
+        ring(a=>[0,Math.cos(a)*2.05,Math.sin(a)*2.05],qY,T.cx,2.1);
+        ring(a=>[Math.cos(a)*1.55,Math.sin(a)*1.55,0],qm(qY,qP),T.cz,2.1);
+
+        cube([0,0,0],.82,q,T.ink,2);
+
+        // Quando ocorre o lock, Yaw e Roll apontam para a mesma linha.
+        // Uma única linha vermelha é intencional: os dois eixos coincidem.
+        if(locked){
+          localLine([0,-3.15,0],[0,3.15,0],'#ff4038',5);
+          g.fillStyle='#ff625a';g.font='600 11px "IBM Plex Sans",system-ui';
+          g.fillText('YAW + ROLL',offset+half/2+48,91);
+          g.fillText('MESMO EIXO',offset+half/2+48,106);
+          g.strokeStyle='#ff625a';g.lineWidth=1.5;
+          g.beginPath();g.moveTo(offset+half/2+38,96);g.lineTo(offset+half/2+9,96);g.stroke();
+        }else{
+          localLine([0,-3,0],[0,3,0],T.cy,3);
+          localLine(rollAxis.map(v=>-v*3),rollAxis.map(v=>v*3),T.cz,3);
+        }
+
+      }else{
+        // O quatérnio é um único objeto algébrico que codifica a orientação.
+        // Não existem nele eixos independentes chamados Yaw e Roll.
+        cube([0,0,0],.82,q,T.ink,2.2);
+
+        // Mostramos dois eixos locais do objeto: continuam perpendiculares.
+        const localX=qr(q,[1,0,0]);
+        const localY=qr(q,[0,1,0]);
+        localLine(localX.map(v=>-v*2.8),localX.map(v=>v*2.8),'#ff4038',4);
+        localLine(localY.map(v=>-v*2.8),localY.map(v=>v*2.8),'#ff4038',4);
+        const localZ=qr(q,[0,0,1]);
+        localLine(localZ.map(v=>-v*2.8),localZ.map(v=>v*2.8),T.cz,2.5);
+
+      }
+      cam.fov=originalFov;
+    };
+
+    drawSide(0,false);
+    W=fullW;VIEW_X=0;
+    g.strokeStyle=T.ln;g.lineWidth=1;g.beginPath();g.moveTo(half,0);g.lineTo(half,H);g.stroke();
+    drawSide(half,true);
+    W=fullW;VIEW_X=0;
+    g.textAlign='left';
+  }
+};
+
+const MODES={quaternions:QM,camera:CM,ztarget:ZM,gimbal:GM};
+function route(){let h=location.hash.slice(1);if(!['quaternions','camera','ztarget','gimbal','sobre'].includes(h))h='quaternions';
+document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
+on=h!=='sobre';$('main').hidden=!on;$('#sobre').hidden=on;if(!on)return;
+M=MODES[h];$('#pt').textContent=M.title;$('#hint').textContent=M.hint;c4.style.display=M===QM?'block':'none';fit();M.enter()}
+addEventListener('hashchange',route);
+
+let pd=null;
+cv.onpointerdown=e=>{pd=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{if(!pd)return;M.drag(e.clientX-pd[0],e.clientY-pd[1]);pd=[e.clientX,e.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>{pd=null;cv.style.cursor='grab'};
+cv.addEventListener('wheel',e=>{if(M.wheel){e.preventDefault();M.wheel(e.deltaY)}},{passive:false});
+
+let last=performance.now();
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;tm+=dt;theme();if(on&&M){M.step(dt);g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);M.draw()}requestAnimationFrame(frame)}
+route();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

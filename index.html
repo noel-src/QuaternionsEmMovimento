@@ -465,7 +465,7 @@ const GM={
       ['Pitch',(this.pitch*180/Math.PI).toFixed(1)+'°'],
       ['Roll',(this.roll*180/Math.PI).toFixed(1)+'°'],
       ['separação Yaw/Roll',alignment.toFixed(1)+'°'],
-      [],
+      ['Euler',locked?'GIMBAL LOCK':'3 eixos independentes'],
       ['graus de liberdade',locked?'2 direções independentes':'3 direções independentes'],
       ['Quatérnio','orientação definida'],
       ['norma do quatérnio',Math.hypot(...q).toFixed(4)]

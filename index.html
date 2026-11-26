@@ -69,6 +69,109 @@ aside h2{font-size:14px;font-weight:600;margin:0}
   font-size:13px;
   text-align:center;
 }
+
+/* Ajustes exclusivos para celulares */
+@media (max-width: 600px) {
+  header {
+    display: block;
+    padding: 16px 14px 10px;
+  }
+  h1 { font-size: 20px; }
+  header p { font-size: 12px; }
+  nav {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  nav a, nav button {
+    text-align: center;
+    padding: 9px 5px;
+    font-size: 12px;
+    background: var(--pn);
+    border: 1px solid var(--ln);
+    border-radius: 9px;
+  }
+  nav a[aria-current] {
+    color: var(--bg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 10px 22px;
+  }
+  .stage {
+    height: min(54vh, 440px);
+    min-height: 290px;
+    border-radius: 12px;
+    flex: none;
+  }
+  .hint {
+    left: 7px;
+    right: 7px;
+    bottom: 7px;
+    padding: 6px 8px;
+    font-size: 10px;
+    max-height: 54px;
+    overflow: hidden;
+  }
+  aside {
+    padding: 11px;
+    gap: 9px;
+    border-radius: 12px;
+  }
+  /* Os comandos ficam imediatamente abaixo do simulador. */
+  #ctl { order: -1; }
+  aside h2 { font-size: 13px; }
+  .sl { gap: 8px; font-size: 12px; }
+  .sl span { width: 78px; flex-basis: 78px; }
+  .sl input[type="range"] { min-height: 24px; }
+  #ctl button {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 13px;
+    background: var(--pn);
+  }
+  #qv .r { grid-template-columns: 34px 58px 1fr; }
+  #ex div { font-size: 12px; }
+  #c4 { height: 135px; }
+  /* Direcional em formato de controle: cima acima de baixo. */
+  #ctl.mobile-z-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "lock lock next"
+      ". up ."
+      "left down right";
+    gap: 7px;
+    align-items: center;
+  }
+  #ctl.mobile-z-controls .z-lock { grid-area: lock; }
+  #ctl.mobile-z-controls .z-next { grid-area: next; }
+  #ctl.mobile-z-controls .z-up { grid-area: up; }
+  #ctl.mobile-z-controls .z-left { grid-area: left; }
+  #ctl.mobile-z-controls .z-down { grid-area: down; }
+  #ctl.mobile-z-controls .z-right { grid-area: right; }
+  #ctl.mobile-z-controls button {
+    min-width: 0;
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  #ctl.mobile-z-controls .z-lock,
+  #ctl.mobile-z-controls .z-next { font-size: 13px; }
+  #ctl.mobile-z-controls .z-lock.is-active {
+    color: white;
+    background: var(--ac);
+    border-color: var(--ac);
+  }
+  #sobre { padding: 14px 16px 42px; }
+}
+
 </style>
 </head>
 <body>
@@ -148,7 +251,24 @@ const fm=v=>(v<0?'−':'+')+Math.abs(v).toFixed(3);
 function panel(q,extra){q.forEach((v,i)=>{$('#v'+i).textContent=fm(v);const b=$('#b'+i).style,a=Math.abs(v)*50;b.width=a+'%';b.left=(v>=0?50:50-a)+'%'});
 const n=Math.hypot(...q),w=Math.max(-1,Math.min(1,q[0])),th=2*Math.acos(w)*180/Math.PI,s=Math.sqrt(1-w*w),ax=s<1e-6?[0,0,0]:[q[1]/s,q[2]/s,q[3]/s];
 $('#ex').innerHTML=[['norma ‖q‖',n.toFixed(4)],['ângulo θ',th.toFixed(1)+'°'],['eixo n̂','('+ax.map(v=>v.toFixed(2)).join(', ')+')'],...extra].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}
-function ui(a){const c=$('#ctl');c.innerHTML='';const o=[];a.forEach(it=>{let e;if(it.s){e=document.createElement('label');e.className='sl';e.innerHTML=`<span>${it.l}</span><input type="range" min="${it.s[0]}" max="${it.s[1]}" step="any" value="${it.s[2]}">`;const i=e.querySelector('input');const paint=()=>{const min=+i.min,max=+i.max,val=+i.value,p=max===min?0:(val-min)/(max-min)*100;i.style.setProperty('--range-progress',p+'%')};i.syncValue=v=>{i.value=v;paint()};paint();i.oninput=()=>{paint();it.f(+i.value)};o.push(i)}else{e=document.createElement('button');e.textContent=it.l;if(it.h){e.onpointerdown=()=>it.h(1);e.onpointerup=e.onpointerleave=e.onpointercancel=()=>it.h(0)}else e.onclick=it.f}c.append(e)});return o}
+function ui(a){const c=$('#ctl');c.innerHTML='';c.classList.remove('mobile-z-controls');const o=[];a.forEach(it=>{let e;if(it.s){e=document.createElement('label');e.className='sl';e.innerHTML=`<span>${it.l}</span><input type="range" min="${it.s[0]}" max="${it.s[1]}" step="any" value="${it.s[2]}">`;const i=e.querySelector('input');const paint=()=>{const min=+i.min,max=+i.max,val=+i.value,p=max===min?0:(val-min)/(max-min)*100;i.style.setProperty('--range-progress',p+'%')};i.syncValue=v=>{i.value=v;paint()};paint();i.oninput=()=>{paint();it.f(+i.value)};o.push(i)}else{e=document.createElement('button');e.textContent=it.l;
+if(it.l==='Travar alvo (Z)'){e.className='z-lock';e.onclick=()=>{this?.noop};}
+if(it.l==='Trocar alvo (X)')e.className='z-next';
+if(it.l==='▲')e.className='z-up';
+if(it.l==='◀')e.className='z-left';
+if(it.l==='▼')e.className='z-down';
+if(it.l==='▶')e.className='z-right';
+if(it.h){
+  if(it.l==='Travar alvo (Z)'){
+    e.onclick=()=>{if(matchMedia('(max-width: 600px)').matches)it.h(2)};
+    e.onpointerdown=()=>{if(!matchMedia('(max-width: 600px)').matches)it.h(1)};
+    e.onpointerup=e.onpointerleave=e.onpointercancel=()=>{if(!matchMedia('(max-width: 600px)').matches)it.h(0)};
+  } else {
+    e.onpointerdown=()=>it.h(1);
+    e.onpointerup=e.onpointerleave=e.onpointercancel=()=>it.h(0);
+  }
+}else e.onclick=it.f;
+}c.append(e)});return o}
 const K={};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();K[k]=true;if(M&&M.next&&k==='x'&&!e.repeat)M.next();if(k.startsWith('arrow')&&M===ZM)e.preventDefault()});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false});
@@ -186,7 +306,7 @@ draw(){grid(10,2);axes(3,[1,0,0,0],2);[[4,1,0,T.cx],[-5,1.4,3,T.cy],[2,.8,-6,T.c
 const ZM={title:'Quatérnion da câmera',hint:'WASD ou setas movem. Q e E giram a câmera. Segure Z para travar no alvo e use X para trocar de alvo.',
 pl:[0,0,0],face:0,en:[[7,0,-8],[-8,0,-5],[3,0,-14],[-5,0,7]],tg:-1,lb:0,k:0,rem:0,dist:8,held:false,btn:false,
 enter(){cam.fov=.95;cam.q=yp(0,-.25);this.lb=0;this.tg=-1;this.held=false;const dp=k=>v=>{K[k]=!!v};
-ui([{l:'Travar alvo (Z)',h:v=>{this.btn=!!v}},{l:'Trocar alvo (X)',f:()=>this.next()},{l:'▲',h:dp('arrowup')},{l:'◀',h:dp('arrowleft')},{l:'▼',h:dp('arrowdown')},{l:'▶',h:dp('arrowright')}])},
+const controls=ui([{l:'Travar alvo (Z)',h:v=>{if(v===2){this.btn=!this.btn;const b=$('#ctl .z-lock');if(b)b.classList.toggle('is-active',this.btn)}else this.btn=!!v}},{l:'Trocar alvo (X)',f:()=>this.next()},{l:'▲',h:dp('arrowup')},{l:'◀',h:dp('arrowleft')},{l:'▼',h:dp('arrowdown')},{l:'▶',h:dp('arrowright')}]);if(matchMedia('(max-width: 600px)').matches)$('#ctl').classList.add('mobile-z-controls')},
 drag(dx,dy){if(this.held)return;const[a,b]=ypOf(cam.q);cam.q=yp(a-dx*.008,Math.max(-1.2,Math.min(.6,b-dy*.008)))},
 pick(){const f=qr(cam.q,[0,0,-1]);let best=-1,bs=1e9;this.en.forEach((e,i)=>{const dx=e[0]-this.pl[0],dz=e[2]-this.pl[2],d=Math.hypot(dx,dz);if(d>20)return;const s=d*((dx*f[0]+dz*f[2])/d<0?3:1);if(s<bs){bs=s;best=i}});this.tg=best},
 next(){if(!this.held||this.tg<0)return;const n=this.en.length;for(let j=1;j<n;j++){const i=(this.tg+j)%n,e=this.en[i];if(Math.hypot(e[0]-this.pl[0],e[2]-this.pl[2])<=20){this.tg=i;return}}},
@@ -350,7 +470,7 @@ const MODES={quaternions:QM,camera:CM,ztarget:ZM,gimbal:GM};
 function route(){let h=location.hash.slice(1);if(!['quaternions','camera','ztarget','gimbal','sobre'].includes(h))h='quaternions';
 document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
 on=h!=='sobre';$('main').hidden=!on;$('#sobre').hidden=on;if(!on)return;
-M=MODES[h];$('#pt').textContent=M.title;$('#hint').textContent=M.hint;c4.style.display=M===QM?'block':'none';fit();M.enter()}
+M=MODES[h];$('#pt').textContent=M.title;$('#hint').textContent=(M===ZM&&matchMedia('(max-width: 600px)').matches)?'Setas movem. Toque em “Travar alvo” para ligar/desligar; use “Trocar alvo” para alternar.':M.hint;c4.style.display=M===QM?'block':'none';fit();M.enter()}
 addEventListener('hashchange',route);
 
 let pd=null;

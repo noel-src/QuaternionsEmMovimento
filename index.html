@@ -12,12 +12,25 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-header{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between;align-items:flex-end;padding:22px clamp(16px,4vw,40px) 16px}
-h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.015em}
-header p{margin:3px 0 0;color:var(--mu);font-size:13px;line-height:1.45}
+header{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px 32px;
+  justify-content:space-between;
+  align-items:center;
+  padding:22px clamp(16px,4vw,40px) 16px;
+}
+.brand{display:flex;align-items:center;min-width:0}
+.brand img{
+  display:block;
+  width:350px;
+  max-width:100%;
+  height:auto;
+  object-fit:contain;
+}
 nav{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
 #nav-links{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
-#fs,#menu{display:none}
+#menu{display:none}
 nav a,nav button{color:var(--mu);text-decoration:none;padding:7px 13px;border-radius:999px;font:500 14px "IBM Plex Sans",system-ui;background:none;border:0;cursor:pointer}
 nav a:hover,nav button:hover{color:var(--ink)}
 nav a[aria-current]{color:var(--bg);background:var(--ink)}
@@ -79,10 +92,17 @@ aside h2{font-size:14px;font-weight:600;margin:0}
     display: block;
     padding: 14px 14px 9px;
   }
-  header > div { padding-right: 125px; }
-  h1 { font-size: 19px; line-height: 1.25; }
-  header p { font-size: 11.5px; line-height: 1.35; margin-top: 4px; }
-  header p + p { margin-top: 2px; }
+  .brand{
+    max-width:calc(100% - 105px);
+    padding:0;
+  }
+  .brand img{
+    width:100%;
+    max-width:260px;
+    max-height:52px;
+    object-fit:contain;
+    object-position:left center;
+  }
 
   /* No celular, os links ficam dentro do menu hambúrguer. */
   nav { display: block; margin: 0; }
@@ -117,7 +137,7 @@ aside h2{font-size:14px;font-weight:600;margin:0}
     background: var(--ink);
     border-color: var(--ink);
   }
-  nav button#th, nav button#fs, nav button#menu {
+  nav button#th, nav button#menu {
     position: absolute;
     top: 14px;
     width: 36px;
@@ -132,8 +152,7 @@ aside h2{font-size:14px;font-weight:600;margin:0}
     border: 1px solid var(--ln);
     border-radius: 10px;
   }
-  nav button#th { right: 98px; }
-  nav button#fs { right: 56px; }
+  nav button#th { right: 56px; }
   nav button#menu { right: 14px; }
   main {
     display: flex;
@@ -214,10 +233,8 @@ aside h2{font-size:14px;font-weight:600;margin:0}
 </head>
 <body>
 <header>
-  <div>
-    <h1>Quatérnions em Movimento</h1>
-    <p>Criado para a disciplina Variáveis Complexas</p>
-    <p>UFC – Universidade Federal do Ceará</p>
+  <div class="brand">
+    <img src="assets/logo.png" alt="Quatérnions em Movimento">
   </div>
   <nav id="nav">
     <div id="nav-links">
@@ -228,7 +245,6 @@ aside h2{font-size:14px;font-weight:600;margin:0}
       <a href="#sobre">Sobre</a>
     </div>
     <button id="th" title="Alternar tema" aria-label="Alternar tema">◐</button>
-    <button id="fs" title="Tela cheia" aria-label="Tela cheia">⛶</button>
     <button id="menu" title="Abrir menu" aria-label="Abrir menu" aria-expanded="false">☰</button>
   </nav>
 </header>
@@ -282,14 +298,6 @@ navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu))
 document.addEventListener('click',e=>{
   if(!nav.contains(e.target))closeMenu();
 });
-$('#fs').onclick=async()=>{
-  try{
-    if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
-    else await document.exitFullscreen();
-  }catch(err){
-    console.log('Tela cheia não disponível neste navegador.',err);
-  }
-};
 
 /* quatérnions: [w,x,y,z] */
 const qm=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];

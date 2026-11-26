@@ -16,6 +16,8 @@ header{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between;a
 h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.015em}
 header p{margin:3px 0 0;color:var(--mu);font-size:13px;line-height:1.45}
 nav{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+#nav-links{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+#fs,#menu{display:none}
 nav a,nav button{color:var(--mu);text-decoration:none;padding:7px 13px;border-radius:999px;font:500 14px "IBM Plex Sans",system-ui;background:none;border:0;cursor:pointer}
 nav a:hover,nav button:hover{color:var(--ink)}
 nav a[aria-current]{color:var(--bg);background:var(--ink)}
@@ -73,30 +75,66 @@ aside h2{font-size:14px;font-weight:600;margin:0}
 /* Ajustes exclusivos para celulares */
 @media (max-width: 600px) {
   header {
+    position: relative;
     display: block;
-    padding: 16px 14px 10px;
+    padding: 14px 14px 9px;
   }
-  h1 { font-size: 20px; }
-  header p { font-size: 12px; }
-  nav {
-    margin-top: 12px;
+  header > div { padding-right: 125px; }
+  h1 { font-size: 19px; line-height: 1.25; }
+  header p { font-size: 11.5px; line-height: 1.35; margin-top: 4px; }
+  header p + p { margin-top: 2px; }
+
+  /* No celular, os links ficam dentro do menu hambúrguer. */
+  nav { display: block; margin: 0; }
+  #nav-links { display: none; }
+  #nav-links.menu-open {
+    position: absolute;
+    z-index: 20;
+    top: 58px;
+    left: 14px;
+    right: 14px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
-  }
-  nav a, nav button {
-    text-align: center;
-    padding: 9px 5px;
-    font-size: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 9px;
     background: var(--pn);
     border: 1px solid var(--ln);
-    border-radius: 9px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px #0002;
   }
-  nav a[aria-current] {
+  #nav-links a {
+    display: block;
+    text-align: center;
+    padding: 10px 5px;
+    font-size: 12px;
+    color: var(--mu);
+    background: var(--bg);
+    border: 1px solid var(--ln);
+    border-radius: 8px;
+  }
+  #nav-links a[aria-current] {
     color: var(--bg);
     background: var(--ink);
     border-color: var(--ink);
   }
+  nav button#th, nav button#fs, nav button#menu {
+    position: absolute;
+    top: 14px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 19px;
+    color: var(--ink);
+    background: var(--pn);
+    border: 1px solid var(--ln);
+    border-radius: 10px;
+  }
+  nav button#th { right: 98px; }
+  nav button#fs { right: 56px; }
+  nav button#menu { right: 14px; }
   main {
     display: flex;
     flex-direction: column;
@@ -181,13 +219,17 @@ aside h2{font-size:14px;font-weight:600;margin:0}
     <p>Criado para a disciplina Variáveis Complexas</p>
     <p>UFC – Universidade Federal do Ceará</p>
   </div>
-  <nav>
-    <a href="#quaternions">Quatérnions</a>
-    <a href="#camera">Câmera 3D</a>
-    <a href="#ztarget">Z-Targeting</a>
-    <a href="#gimbal">Gimbal Lock</a>
-    <a href="#sobre">Sobre</a>
+  <nav id="nav">
+    <div id="nav-links">
+      <a href="#quaternions">Quatérnions</a>
+      <a href="#camera">Câmera 3D</a>
+      <a href="#ztarget">Z-Targeting</a>
+      <a href="#gimbal">Gimbal Lock</a>
+      <a href="#sobre">Sobre</a>
+    </div>
     <button id="th" title="Alternar tema" aria-label="Alternar tema">◐</button>
+    <button id="fs" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+    <button id="menu" title="Abrir menu" aria-label="Abrir menu" aria-expanded="false">☰</button>
   </nav>
 </header>
 
@@ -222,6 +264,32 @@ function fit(){D=Math.min(devicePixelRatio||1,2);[cv,c4].forEach(c=>{const r=c.g
 addEventListener('resize',fit);
 function theme(){const s=getComputedStyle(document.documentElement),v=n=>s.getPropertyValue(n).trim();T={ink:v('--ink'),mu:v('--mu'),ln:v('--ln'),ac:v('--ac'),cx:v('--cx'),cy:v('--cy'),cz:v('--cz')}}
 $('#th').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme==='dark';r.dataset.theme=d?'light':'dark'};
+
+/* Menu hambúrguer e tela cheia: controles exclusivos para celular. */
+const nav=$('#nav'),navLinks=$('#nav-links'),menuBtn=$('#menu');
+function closeMenu(){
+  navLinks.classList.remove('menu-open');
+  menuBtn.setAttribute('aria-expanded','false');
+  menuBtn.setAttribute('aria-label','Abrir menu');
+}
+menuBtn.onclick=e=>{
+  e.stopPropagation();
+  const opened=navLinks.classList.toggle('menu-open');
+  menuBtn.setAttribute('aria-expanded',String(opened));
+  menuBtn.setAttribute('aria-label',opened?'Fechar menu':'Abrir menu');
+};
+navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+document.addEventListener('click',e=>{
+  if(!nav.contains(e.target))closeMenu();
+});
+$('#fs').onclick=async()=>{
+  try{
+    if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(err){
+    console.log('Tela cheia não disponível neste navegador.',err);
+  }
+};
 
 /* quatérnions: [w,x,y,z] */
 const qm=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];

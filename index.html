@@ -9,16 +9,23 @@
 :root{--bg:#f7f8fa;--pn:#fff;--ink:#14171f;--mu:#6a7080;--ln:#e2e5ea;--ac:#2f5de4;--cx:#d9453b;--cy:#2a9457;--cz:#2f5de4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f14;--pn:#141720;--ink:#e8eaee;--mu:#8a90a0;--ln:#252a35;--ac:#7da2ff;--cx:#ff6b5f;--cy:#4fd18b;--cz:#7da2ff;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0d0f14;--pn:#141720;--ink:#e8eaee;--mu:#8a90a0;--ln:#252a35;--ac:#7da2ff;--cx:#ff6b5f;--cy:#4fd18b;--cz:#7da2ff;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:90px}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{
+  position:sticky;
+  top:0;
+  z-index:100;
   display:flex;
   flex-wrap:wrap;
   gap:14px 32px;
   justify-content:space-between;
   align-items:center;
-  padding:22px clamp(16px,4vw,40px) 16px;
+  padding:14px clamp(16px,4vw,40px);
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  border-bottom:1px solid var(--ln);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
 }
 .brand{display:flex;align-items:center;min-width:0}
 .brand img{
@@ -50,6 +57,38 @@ aside h2{font-size:14px;font-weight:600;margin:0}
 #ctl{display:flex;flex-wrap:wrap;gap:6px}
 #ctl button{font:500 13px "IBM Plex Sans",system-ui;color:var(--ink);background:none;border:1px solid var(--ln);border-radius:8px;padding:6px 11px;cursor:pointer;touch-action:manipulation;user-select:none}
 #ctl button:hover{border-color:var(--mu)}
+.slerp-ui{width:100%;display:flex;flex-direction:column;gap:10px}
+.slerp-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slerp-group{min-width:0;border:1px solid var(--ln);border-radius:9px;padding:9px}
+.slerp-group strong{display:block;font-size:12px;margin-bottom:7px}
+.slerp-fields{display:grid;grid-template-columns:1fr;gap:6px}
+.slerp-fields label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:6px;color:var(--mu);font-size:12px;font-weight:600}
+.slerp-fields input{display:block;width:100%;min-width:0;height:32px;padding:5px 7px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--ink);font:13px "IBM Plex Sans",system-ui;font-variant-numeric:tabular-nums}
+.slerp-actions{display:flex;flex-wrap:wrap;gap:6px}
+.slerp-actions button,.slerp-toggle{font:500 12px "IBM Plex Sans",system-ui;color:var(--ink);background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;cursor:pointer}
+.slerp-toggle.active{background:var(--ac);border-color:var(--ac);color:white}
+.slerp-progress{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--mu)}
+.slerp-progress input{
+  --range-progress:0%;
+  -webkit-appearance:none;appearance:none;
+  flex:1;min-width:0;height:6px;border-radius:999px;
+  background:linear-gradient(to right,var(--ac) 0%,var(--ac) var(--range-progress),var(--ln) var(--range-progress),var(--ln) 100%);
+  outline:none;cursor:pointer;
+}
+.slerp-progress input::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:15px;height:15px;
+  border-radius:50%;background:var(--ac);border:0;
+  box-shadow:0 0 0 2px var(--pn);
+}
+.slerp-progress input::-moz-range-thumb{
+  width:15px;height:15px;border:0;border-radius:50%;
+  background:var(--ac);box-shadow:0 0 0 2px var(--pn);
+}
+.slerp-progress input::-moz-range-track{height:6px;background:transparent}
+.slerp-progress input:focus-visible{outline:2px solid var(--ac);outline-offset:5px}
+.slerp-progress input:disabled{cursor:not-allowed;opacity:.55}
+.slerp-status{font-size:12px;color:var(--mu);min-height:18px}
+@media(max-width:600px){.slerp-inputs{gap:6px}.slerp-group{padding:7px}.slerp-fields{gap:5px}.slerp-fields input{height:34px}.slerp-actions button,.slerp-toggle{min-height:40px}.slerp-progress{min-height:28px}}
 .sl{display:flex;align-items:center;gap:10px;width:100%;font-size:13px;color:var(--mu)}
 .sl span{width:84px;flex:0 0 84px}
 .sl input[type="range"]{
@@ -74,6 +113,41 @@ aside h2{font-size:14px;font-weight:600;margin:0}
 #sobre h2{font-size:18px;margin:32px 0 6px;font-weight:600}
 #sobre p{margin:0 0 10px;color:var(--ink)}
 #sobre .f{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:12px 16px;margin:10px 0}
+#sobre .f p{margin:0 0 10px}
+#sobre .f p:last-child{margin-bottom:0}
+#sobre ul{padding-left:22px;margin:8px 0 14px}
+#sobre li{margin:6px 0}
+
+/* Logos das tecnologias: nomes revelados sem cartões ou deslocamento do layout */
+.tech-stack{margin:26px 0 28px;padding:8px 0;background:transparent;border:0;border-radius:0}
+.tech-icons{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(18px,3.5vw,34px)}
+.tech-item{
+  position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;
+  padding:0;border:0;background:transparent;border-radius:0;cursor:pointer;outline-offset:7px;
+  -webkit-tap-highlight-color:transparent;
+}
+.tech-item img{width:clamp(30px,4vw,42px);height:clamp(30px,4vw,42px);object-fit:contain;display:block}
+.tech-item::after{
+  content:attr(data-name);position:absolute;z-index:5;top:calc(100% + 10px);left:50%;
+  transform:translate(-50%,-4px);padding:4px 8px;border-radius:5px;
+  color:var(--ink);background:var(--pn);border:1px solid var(--ln);
+  box-shadow:0 3px 10px #00000012;font:500 12px/1.3 "IBM Plex Sans",system-ui;
+  white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .18s ease,transform .18s ease,visibility .18s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  .tech-item:hover::after,.tech-item:focus-visible::after{
+    opacity:1;visibility:visible;transform:translate(-50%,0);
+  }
+}
+@media(hover:none),(max-width:600px){
+  .tech-item.is-active::after{
+    opacity:1;visibility:visible;transform:translate(-50%,0);
+  }
+}
+:root[data-theme="dark"] .tech-item.github img,:root[data-theme="dark"] .tech-item.vercel img{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .tech-item.github img,:root:not([data-theme="light"]) .tech-item.vercel img{filter:invert(1)}}
+
 @media(max-width:860px){main{grid-template-columns:1fr}.stage{height:56vh}}
 
 .credit{
@@ -88,9 +162,10 @@ aside h2{font-size:14px;font-weight:600;margin:0}
 /* Ajustes exclusivos para celulares */
 @media (max-width: 600px) {
   header {
-    position: relative;
+    position: sticky;
+    top: 0;
     display: block;
-    padding: 14px 14px 9px;
+    padding: 10px 14px;
   }
   .brand{
     max-width:calc(100% - 105px);
@@ -110,7 +185,7 @@ aside h2{font-size:14px;font-weight:600;margin:0}
   #nav-links.menu-open {
     position: absolute;
     z-index: 20;
-    top: 58px;
+    top: 48px;
     left: 14px;
     right: 14px;
     display: grid;
@@ -242,6 +317,7 @@ aside h2{font-size:14px;font-weight:600;margin:0}
       <a href="#camera">Câmera 3D</a>
       <a href="#ztarget">Z-Targeting</a>
       <a href="#gimbal">Gimbal Lock</a>
+      <a href="#slerp">Slerp</a>
       <a href="#sobre">Sobre</a>
     </div>
     <button id="th" title="Alternar tema" aria-label="Alternar tema">◐</button>
@@ -270,6 +346,46 @@ aside h2{font-size:14px;font-weight:600;margin:0}
   <p>Quatérnions evitam o gimbal lock dos ângulos de Euler, compõem rotações por simples multiplicação e permitem interpolar de uma orientação a outra com o slerp, em velocidade angular constante.</p>
   <h2>Z-Targeting</h2>
   <p>Criado em The Legend of Zelda: Ocarina of Time (1998), o Z-Targeting trava a câmera em um alvo. Aqui, a câmera calcula a orientação desejada (olhando para o alvo) e faz o slerp da orientação atual até ela, de modo suave. Os valores do quatérnion da câmera aparecem ao lado enquanto isso acontece.</p>
+
+  <h2>Como o site foi desenvolvido</h2>
+  <p>A simulação foi construída com tecnologias da própria web. Cada uma tem uma função: organizar o conteúdo, cuidar da aparência ou fazer os cálculos e movimentos acontecerem.</p>
+  <div class="f">
+    <p><b>HTML5 — a estrutura:</b> organiza as páginas, os textos, os menus, os painéis e os controles que usamos para interagir com as simulações.</p>
+    <p><b>CSS3 — o visual:</b> define cores, tamanhos, alinhamentos e espaçamentos. Também adapta a apresentação para telas de celular e permite alternar entre os temas claro e escuro.</p>
+    <p><b>JavaScript — o funcionamento:</b> faz os cálculos dos quatérnions, controla as câmeras, responde aos comandos e atualiza as animações.</p>
+    <p><b>Canvas API — os desenhos:</b> é a área onde os objetos, cubos, eixos e cenas são desenhados e atualizados, criando a parte visual das demonstrações em movimento.</p>
+    <p><b>APIs do navegador — a interação:</b> permitem reconhecer cliques, movimentos do mouse e toque na tela, acompanhar o tamanho da janela e manter as animações atualizadas.</p>
+    <p><b>Google Fonts (IBM Plex Sans) — a leitura:</b> fornece a fonte usada nos textos e controles, mantendo a interface clara e consistente.</p>
+  </div>
+
+  <h2>Matemática por trás das simulações</h2>
+  <p>Os cálculos matemáticos foram implementados diretamente em JavaScript, sem depender de uma biblioteca externa específica para quatérnions. Entre as operações utilizadas estão:</p>
+  <ul>
+    <li><b>Produto de Hamilton:</b> combina dois quatérnions e permite compor rotações.</li>
+    <li><b>Conjugado e inverso:</b> ajudam a aplicar e desfazer rotações.</li>
+    <li><b>Normalização:</b> mantém o quatérnion com norma igual a 1, condição usada para representar rotações.</li>
+    <li><b>Rotação de vetores:</b> mostra como a orientação de objetos e câmeras muda no espaço.</li>
+    <li><b>SLERP:</b> calcula orientações intermediárias para uma transição suave entre duas posições angulares.</li>
+  </ul>
+
+  <h2>Ferramentas de desenvolvimento</h2>
+  <div class="f">
+    <p><b>Visual Studio Code:</b> editor usado para escrever e organizar os arquivos do projeto.</p>
+    <p><b>Git e GitHub:</b> ajudam a registrar as mudanças no código e manter o projeto armazenado em um repositório.</p>
+    <p><b>Vercel:</b> publica o site na internet e atualiza a versão online quando as alterações são enviadas ao repositório.</p>
+  </div>
+  <div class="tech-stack" aria-label="Logos das tecnologias e ferramentas utilizadas">
+    <div class="tech-icons">
+      <button class="tech-item" type="button" data-name="HTML5" aria-label="HTML5" aria-expanded="false"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="" loading="lazy"></button>
+      <button class="tech-item" type="button" data-name="CSS3" aria-label="CSS3" aria-expanded="false"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="" loading="lazy"></button>
+      <button class="tech-item" type="button" data-name="JavaScript" aria-label="JavaScript" aria-expanded="false"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="" loading="lazy"></button>
+      <button class="tech-item" type="button" data-name="Visual Studio Code" aria-label="Visual Studio Code" aria-expanded="false"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="" loading="lazy"></button>
+      <button class="tech-item" type="button" data-name="Git" aria-label="Git" aria-expanded="false"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="" loading="lazy"></button>
+      <button class="tech-item github" type="button" data-name="GitHub" aria-label="GitHub" aria-expanded="false"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="" loading="lazy"></button>
+      <button class="tech-item vercel" type="button" data-name="Vercel" aria-label="Vercel" aria-expanded="false"><img src="https://cdn.simpleicons.org/vercel/000000" alt="" loading="lazy"></button>
+      <button class="tech-item" type="button" data-name="Google Fonts" aria-label="Google Fonts" aria-expanded="false"><img src="https://cdn.simpleicons.org/googlefonts/4285F4" alt="" loading="lazy"></button>
+    </div>
+  </div>
   <p class="credit">Simulação desenvolvida para a disciplina de Variáveis Complexas da Universidade Federal do Ceará (UFC).</p>
 </section>
 
@@ -293,6 +409,30 @@ $('#th').onclick=()=>{
 updateBrandLogo();
 const colorSchemeQuery=matchMedia('(prefers-color-scheme: dark)');
 colorSchemeQuery.addEventListener?.('change',()=>{if(!document.documentElement.dataset.theme)updateBrandLogo()});
+
+/* Logos: hover no computador e toque para revelar o nome no celular. */
+const techItems=[...document.querySelectorAll('.tech-item')];
+techItems.forEach(item=>{
+  item.addEventListener('click',()=>{
+    const wasActive=item.classList.contains('is-active');
+    techItems.forEach(other=>{
+      other.classList.remove('is-active');
+      other.setAttribute('aria-expanded','false');
+    });
+    if(!wasActive){
+      item.classList.add('is-active');
+      item.setAttribute('aria-expanded','true');
+    }
+  });
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.tech-item')){
+    techItems.forEach(item=>{
+      item.classList.remove('is-active');
+      item.setAttribute('aria-expanded','false');
+    });
+  }
+});
 
 /* Menu hambúrguer e tela cheia: controles exclusivos para celular. */
 const nav=$('#nav'),navLinks=$('#nav-links'),menuBtn=$('#menu');
@@ -555,8 +695,137 @@ const GM={
   }
 };
 
-const MODES={quaternions:QM,camera:CM,ztarget:ZM,gimbal:GM};
-function route(){let h=location.hash.slice(1);if(!['quaternions','camera','ztarget','gimbal','sobre'].includes(h))h='quaternions';
+/* 5. Interpolação esférica (SLERP) */
+const SM={
+  title:'Interpolação esférica — Slerp',
+  hint:'Compare duas formas de mudar a orientação de uma câmera. Sem Slerp, ela salta diretamente para q₁. Com Slerp, percorre orientações intermediárias até q₁. Os três modelos mostram a orientação inicial, a atual e a final.',
+  q0:[1,0,0,0],q1:[0,0,1,0],q:[1,0,0,0],t:0,enabled:true,playing:false,sl:null,lastInput:0,
+  readInputs(){
+    const vals=[...document.querySelectorAll('.slerp-fields input')].map(i=>Number(i.value));
+    if(vals.length!==8||vals.some(v=>!Number.isFinite(v)))return null;
+    const a=vals.slice(0,4),b=vals.slice(4,8);
+    if(Math.hypot(...a)<1e-8||Math.hypot(...b)<1e-8)return null;
+    return [qn(a),qn(b)];
+  },
+  writeInputs(){
+    const fields=[...document.querySelectorAll('.slerp-fields input')];
+    [...this.q0,...this.q1].forEach((v,i)=>{if(fields[i])fields[i].value=Number(v.toFixed(4))});
+  },
+  updateSlider(){
+    const el=$('#slerp-t');
+    if(el){
+      el.value=this.t;
+      const min=Number(el.min),max=Number(el.max);
+      const progress=max===min?0:(Number(el.value)-min)/(max-min)*100;
+      el.style.setProperty('--range-progress',progress+'%');
+      $('#slerp-tv').textContent=this.t.toFixed(2);
+    }
+  },
+  setStatus(msg){const el=$('#slerp-status');if(el)el.textContent=msg},
+  enter(){
+    cam.q=[1,0,0,0];cam.p=[0,0,13];cam.fov=1.05;
+    this.q0=[1,0,0,0];this.q1=[0,0,1,0];this.q=this.q0.slice();this.t=0;this.enabled=true;this.playing=false;this.firstPerson=false;
+    const fields=(prefix,values)=>values.map((v,i)=>`<label>${['w','x','y','z'][i]}<input type="number" step="0.1" value="${v}" data-q="${prefix}${i}"></label>`).join('');
+    $('#ctl').innerHTML=`
+      <div class="slerp-ui">
+        <div class="slerp-inputs">
+          <div class="slerp-group"><strong>Orientação - inicial q₀</strong><div class="slerp-fields">${fields('a',this.q0)}</div></div>
+          <div class="slerp-group"><strong>Orientação - final q₁</strong><div class="slerp-fields">${fields('b',this.q1)}</div></div>
+        </div>
+        <div class="slerp-actions">
+          <button id="slerp-view" type="button">Entrar em primeira pessoa</button>
+          <button id="slerp-apply" type="button">Aplicar q₀ e q₁</button>
+          <button id="slerp-toggle" class="slerp-toggle active" type="button">Slerp: ativado</button>
+          <button id="slerp-run" type="button">Executar mudança</button>
+          <button id="slerp-reset" type="button">Voltar ao início</button>
+        </div>
+        <label class="slerp-progress"><span>Progresso t</span><input id="slerp-t" type="range" min="0" max="1" step="0.01" value="0"><b id="slerp-tv">0.00</b></label>
+        <div id="slerp-status" class="slerp-status">Quatérnions unitários: os valores são normalizados ao aplicar.</div>
+      </div>`;
+    $('#slerp-view').onclick=()=>{
+      this.firstPerson=!this.firstPerson;
+      $('#slerp-view').textContent=this.firstPerson?'Voltar à visão externa':'Entrar em primeira pessoa';
+      this.setStatus(this.firstPerson?'Primeira pessoa: a orientação da câmera controla o que você vê.':'Visão externa: compare as orientações inicial, atual e final.');
+    };
+    $('#slerp-apply').onclick=()=>{
+      const vals=this.readInputs();
+      if(!vals){this.setStatus('Insira oito números válidos e quatérnions diferentes de zero.');return}
+      this.q0=vals[0];this.q1=vals[1];this.q=this.q0.slice();this.t=0;this.playing=false;this.updateSlider();
+      this.setStatus('Orientações aplicadas e normalizadas. A câmera voltou para q₀.');
+    };
+    $('#slerp-toggle').onclick=()=>{
+      this.enabled=!this.enabled;this.playing=false;
+      $('#slerp-toggle').classList.toggle('active',this.enabled);
+      $('#slerp-toggle').textContent='Slerp: '+(this.enabled?'ativado':'desativado');
+      $('#slerp-t').disabled=!this.enabled;
+      this.setStatus(this.enabled?'Slerp ativado: a câmera pode percorrer as orientações intermediárias.':'Slerp desativado: executar mudança leva a câmera diretamente a q₁.');
+    };
+    $('#slerp-run').onclick=()=>{
+      if(this.enabled){this.t=0;this.q=this.q0.slice();this.playing=true;this.setStatus('Interpolando de q₀ até q₁…')}
+      else{this.t=1;this.q=this.q1.slice();this.playing=false;this.updateSlider();this.setStatus('Mudança instantânea: a câmera foi diretamente para q₁.')}
+    };
+    $('#slerp-reset').onclick=()=>{this.playing=false;this.t=0;this.q=this.q0.slice();this.updateSlider();this.setStatus('Câmera reposicionada na orientação inicial q₀.')};
+    $('#slerp-t').oninput=()=>{this.playing=false;this.t=Number($('#slerp-t').value);this.q=this.enabled?slerp(this.q0,this.q1,this.t):this.q0.slice();this.updateSlider();};
+    this.writeInputs();$('#slerp-t').disabled=false;this.updateSlider();
+  },
+  drag(){},wheel(){},
+  step(dt){
+    if(this.playing){this.t=Math.min(1,this.t+dt*.28);this.q=slerp(this.q0,this.q1,this.t);this.updateSlider();if(this.t>=1){this.playing=false;this.setStatus('Interpolação concluída: a câmera chegou a q₁.')}}
+    panel(this.q,[['progresso t',this.t.toFixed(2)],['modo',this.enabled?'Slerp suave':'salto instantâneo'],['norma ‖q‖',Math.hypot(...this.q).toFixed(4)],['orientação','q(t)']]);
+  },
+  drawCamera(center,q,color,label){
+    const tr=v=>{const r=qr(q,v);return[r[0]+center[0],r[1]+center[1],r[2]+center[2]]};
+    const body=[[-.38,-.27,-.12],[.38,-.27,-.12],[.38,.27,-.12],[-.38,.27,-.12],[-.38,-.27,.25],[.38,-.27,.25],[.38,.27,.25],[-.38,.27,.25]];
+    const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    const P=body.map(tr);edges.forEach(e=>line(P[e[0]],P[e[1]],color,2));
+    const tip=tr([0,0,-1.55]),corners=[[-.78,-.52,-1.15],[.78,-.52,-1.15],[.78,.52,-1.15],[-.78,.52,-1.15]].map(tr);
+    corners.forEach((p,i)=>line(tr([0,0,-.12]),p,color,1.5));
+    for(let i=0;i<4;i++)line(corners[i],corners[(i+1)%4],color,1.5);
+    line(tr([0,0,.25]),tr([0,0,.9]),color,2.2);
+    line(tr([0,0,0]),tr([.85,0,0]),T.cx,1.8);
+    line(tr([0,0,0]),tr([0,.85,0]),T.cy,1.8);
+    const screen=scr(toCam([center[0],center[1]+1.7,center[2]]));
+    g.fillStyle=color;g.font='600 12px "IBM Plex Sans",system-ui';g.textAlign='center';g.fillText(label,screen[0],screen[1]);
+  },
+  draw(){
+    VIEW_X=0;
+    if(this.firstPerson){
+      // Visão em primeira pessoa: a cena permanece fixa e a câmera gira com q(t).
+      cam.q=this.q.slice();cam.p=[0,1.55,0];cam.fov=1.08;
+      const floorY=0;
+      for(let z=-16;z<=16;z+=2)line([-12,floorY,z],[12,floorY,z],T.ln,1);
+      for(let x=-12;x<=12;x+=2)line([x,floorY,-16],[x,floorY,16],T.ln,1);
+      // Ponto de referência à frente e outro atrás: a meia-volta revela o segundo.
+      const landmarks=[
+        {p:[0,1.1,-8],q:[1,0,0,0],c:T.ac,label:'ALVO A'},
+        {p:[0,1.1,8],q:[1,0,0,0],c:T.cy,label:'ALVO B'},
+        {p:[-4,1.2,-7],q:[1,0,0,0],c:T.cx,label:'MARCO'},
+        {p:[4,1.2,7],q:[1,0,0,0],c:T.ac,label:'MARCO'}
+      ];
+      landmarks.forEach(o=>{
+        cube(o.p,.72,o.q,o.c,2);
+        const cp=toCam([o.p[0],o.p[1]+1.05,o.p[2]]);
+        if(cp[2]>.15){const sp=scr(cp);g.fillStyle=o.c;g.font='600 12px "IBM Plex Sans",system-ui';g.textAlign='center';g.fillText(o.label,sp[0],sp[1]);}
+      });
+      // Eixos globais ajudam a perceber a mudança de orientação.
+      line([0,0,0],[3,0,0],T.cx,2);line([0,0,0],[0,3,0],T.cy,2);line([0,0,0],[0,0,-3],T.cz,2);
+      g.textAlign='left';g.fillStyle=T.mu;g.font='12px "IBM Plex Sans",system-ui';
+      g.fillText('PRIMEIRA PESSOA  •  câmera orientada por q(t)',14,H-18);
+    }else{
+      cam.q=[1,0,0,0];cam.p=[0,0,13];cam.fov=1.05;
+      grid(7,1.5);
+      this.drawCamera([-4.2,0,0],this.q0,T.ac,'INICIAL  q₀');
+      this.drawCamera([0,0,0],this.q,T.ink,'ATUAL  q(t)');
+      this.drawCamera([4.2,0,0],this.q1,T.cy,'FINAL  q₁');
+      g.textAlign='left';g.fillStyle=T.mu;g.font='12px "IBM Plex Sans",system-ui';
+      const mode=this.enabled?'Interpolação esférica':'Mudança direta';
+      g.fillText(mode,14,H-18);
+    }
+  }
+};
+
+const MODES={quaternions:QM,camera:CM,ztarget:ZM,gimbal:GM,slerp:SM};
+function route(){let h=location.hash.slice(1);if(!['quaternions','camera','ztarget','gimbal','slerp','sobre'].includes(h))h='quaternions';
 document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
 on=h!=='sobre';$('main').hidden=!on;$('#sobre').hidden=on;if(!on)return;
 M=MODES[h];$('#pt').textContent=M.title;$('#hint').textContent=(M===ZM&&matchMedia('(max-width: 600px)').matches)?'Setas movem. Toque em “Travar alvo” para ligar/desligar; use “Trocar alvo” para alternar.':M.hint;c4.style.display=M===QM?'block':'none';fit();M.enter()}
